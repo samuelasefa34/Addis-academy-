@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Addis Academy | E-Learning Platform</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script src="https://unpkg.com/lucide-react/dist/umd/lucide-react.js"></script>
+
+    <style>
+        body { transition: background-color 0.3s, color 0.3s; }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 min-h-screen font-sans">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Access React hooks and Icons from global window objects
+        const { useState, useEffect } = React;
+        const { 
+            BookOpen, PlayCircle, Trophy, Moon, Sun, Search, 
+            LayoutDashboard, LogOut, CheckCircle, ChevronRight, 
+            Clock, Star, Award, ArrowLeft
+        } = window.LucideReact;
+
+        // --- Mock Data ---
+        const COURSES = [
+            {
+                id: 1,
+                title: "React.js: From Zero to Hero",
+                instructor: "Samuel Asefa",
+                level: "Intermediate",
+                duration: "12h 30m",
+                progress: 40,
+                rating: 4.8,
+                thumbnail: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&q=80",
+                description: "Master modern React including Hooks, Context, and Redux."
+            },
+            {
+                id: 2,
+                title: "Amharic for Beginners",
+                instructor: "Tigist Bekele",
+                level: "Beginner",
+                duration: "8h 15m",
+                progress: 10,
+                rating: 5.0,
+                thumbnail: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=80",
+                description: "Learn to read, write, and speak basic Amharic fluently."
+            },
+            {
+                id: 3,
+                title: "Data Science Fundamentals",
+                instructor: "Dr. Kebede",
+                level: "Advanced",
+                duration: "24h 00m",
+                progress: 0,
+                rating: 4.9,
+                thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80",
+                description: "Introduction to Python, Pandas, and Machine Learning concepts."
+            }
+        ];
+
+        const CURRICULUM = [
+            { id: 1, title: "Introduction & Setup", duration: "10:00", completed: true },
+            { id: 2, title: "Understanding Components", duration: "15:30", completed: true },
+            { id: 3, title: "State and Props", duration: "22:15", completed: false, current: true },
+            { id: 4, title: "Handling Events", duration: "18:45", completed: false },
+            { id: 5, title: "useEffect Hook", duration: "25:00", completed: false },
+            { id: 6, title: "Building the Project", duration: "40:00", completed: false },
+        ];
+
+        const QUIZ_DATA = [
+            {
+                question: "What is the virtual DOM in React?",
+                options: ["A direct copy of the HTML DOM", "A lightweight JavaScript representation of the DOM", "A third-party library", "A database for React"],
+                correct: 1
+            },
+            {
+                question: "Which hook is used to handle side effects?",
+                options: ["useState", "useReducer", "useEffect", "useMemo"],
+                correct: 2
+            },
+            {
+                question: "How do you pass data to a child component?",
+                options: ["Using State", "Using Props", "Using LocalStorage", "Using API"],
+                correct: 1
+            }
+        ];
+
+        // --- Components ---
+
+        const Navbar = ({ darkMode, setDarkMode }) => (
+            <nav className="sticky top-0 z-50 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex justify-between h-16 items-center">
+                        <div className="flex items-center gap-2">
+                            <div className="bg-brand-600 p-1.5 rounded-lg">
+                                <BookOpen className="text-white w-6 h-6" />
+                            </div>
+                            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-cyan-500">
+                                Addis Academy
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <button 
+                                onClick={() => setDarkMode(!darkMode)}
+                                className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            >
+                                {darkMode ? <Sun className="w-5 h-5 text-yellow-400" /> : <Moon className="w-5 h-5 text-slate-600" />}
+                            </button>
+                            <div className="hidden md:flex items-center gap-2">
+                                <div className="w-8 h-8 rounded-full bg-brand-100 dark:bg-brand-900 flex items-center justify-center text-brand-700 dark:text-brand-300 font-bold text-sm">
+                                    SA
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        );
+
+        const CourseCard = ({ course, onClick }) => (
+            <div 
+                onClick={onClick}
+                className="group cursor-pointer bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 hover:shadow-xl hover:border-brand-300 dark:hover:border-brand-700 transition-all duration-300"
+            >
+                <div className="relative h-48 overflow-hidden">
+                    <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent flex items-end p-4">
+                        <span className="text-white text-xs font-semibold px-2 py-1 bg-brand-600 rounded-full">
+                            {course.level}
+                        </span>
+                    </div>
+                </div>
+                <div className="p-5">
+                    <div className="flex justify-between items-start mb-2">
+                        <h3 className="text-lg font-bold line-clamp-1 group-hover:text-brand-500 transition-colors">{course.title}</h3>
+                        <div className="flex items-center gap-1 text-yellow-500 text-sm">
+                            <Star className="w-4 h-4 fill-current" /> {course.rating}
+                        </div>
+                    </div>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">{course.description}</p>
+                    
+                    <div className="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400 mb-4">
+                        <span className="flex items-center gap-1"><PlayCircle className="w-4 h-4" /> {course.duration}</span>
+                        <span className="flex items-center gap-1"><LayoutDashboard className="w-4 h-4" /> 12 Lessons</span>
+                    </div>
+
+                    <div className="space-y-2">
+                        <div className="flex justify-between text-xs font-medium">
+                            <span>Progress</span>
+                            <span>{course.progress}%</span>
+                        </div>
+                        <div className="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2">
+                            <div 
+                                className="bg-brand-600 h-2 rounded-full transition-all duration-1000" 
+                                style={{ width: `${course.progress}%` }}
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const VideoPlayer = ({ course, onBack }) => {
+            const [activeTab, setActiveTab] = useState('curriculum'); // 'curriculum' or 'quiz'
+            const [quizScore, setQuizScore] = useState(null);
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+
+            const handleAnswer = (optionIndex) => {
+                const isCorrect = optionIndex === QUIZ_DATA[currentQuestion].correct;
+                // Simple scoring logic for demo
+                if (isCorrect) {
+                   // In a real app we'd track score better
+                }
+                
+                if (currentQuestion < QUIZ_DATA.length - 1) {
+                    setCurrentQuestion(curr => curr + 1);
+                } else {
+                    // Calculate mock score
+                    setQuizScore(Math.floor(Math.random() * 3) + 1); // Mock random score 1-3
+                }
+            };
+
+            const resetQuiz = () => {
+                setQuizScore(null);
+                setCurrentQuestion(0);
+            };
+
+            return (
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <button onClick={onBack} className="flex items-center gap-2 text-slate-500 hover:text-brand-600 mb-6 transition-colors">
+                        <ArrowLeft className="w-4 h-4" /> Back to Courses
+                    </button>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        {/* Main Content Area (Video/Quiz) */}
+                        <div className="lg:col-span-2 space-y-6">
+                            {/* Video Player Placeholder */}
+                            <div className="relative aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl group cursor-pointer border border-slate-800">
+                                <img src={course.thumbnail} className="w-full h-full object-cover opacity-50" />
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                                        <PlayCircle className="w-10 h-10 text-white fill-white" />
+                                    </div>
+                                </div>
+                                <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent">
+                                    <h2 className="text-white text-xl font-bold">{course.title} - Lesson 3</h2>
+                                </div>
+                            </div>
+
+                            <div className="bg-white dark:bg-slate-800 rounded-xl p-6 border border-slate-200 dark:border-slate-700">
+                                <h1 className="text-2xl font-bold mb-2">{course.title}</h1>
+                                <p className="text-slate-500 dark:text-slate-400 mb-6">{course.description}</p>
+                                
+                                <div className="flex gap-4 border-b border-slate-200 dark:border-slate-700">
+                                    <button 
+                                        onClick={() => setActiveTab('curriculum')}
+                                        className={`pb-3 px-1 text-sm font-medium transition-colors border-b-2 ${activeTab === 'curriculum' ? 'border-brand-600 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                                    >
+                                        Course Content
+                                    </button>
+                                    <button 
+                                        onClick={() => setActiveTab('quiz')}
+                                        className={`pb-3 px-1 text-sm font-medium transition-colors border-b-2 ${activeTab === 'quiz' ? 'border-brand-600 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                                    >
+                                        Take Quiz
+                                    </button>
+                                </div>
+
+                                <div className="mt-6">
+                                    {activeTab === 'quiz' ? (
+                                        <div className="bg-slate-50 dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-700">
+                                            {quizScore !== null ? (
+                                                <div className="text-center py-8">
+                                                    <Trophy className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+                                                    <h3 className="text-2xl font-bold mb-2">Quiz Complete!</h3>
+                                                    <p className="text-slate-500 mb-6">You scored {quizScore} out of {QUIZ_DATA.length}</p>
+                                                    <button onClick={resetQuiz} className="px-6 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors">
+                                                        Retry Quiz
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <div>
+                                                    <div className="flex justify-between items-center mb-6">
+                                                        <span className="text-sm font-semibold text-brand-600">Question {currentQuestion + 1}/{QUIZ_DATA.length}</span>
+                                                        <span className="text-xs text-slate-400">Multiple Choice</span>
+                                                    </div>
+                                                    <h3 className="text-xl font-bold mb-6">{QUIZ_DATA[currentQuestion].question}</h3>
+                                                    <div className="space-y-3">
+                                                        {QUIZ_DATA[currentQuestion].options.map((option, idx) => (
+                                                            <button 
+                                                                key={idx}
+                                                                onClick={() => handleAnswer(idx)}
+                                                                className="w-full text-left p-4 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-brand-50 dark:hover:bg-slate-800 hover:border-brand-300 transition-all flex items-center justify-between group"
+                                                            >
+                                                                <span>{option}</span>
+                                                                <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-brand-500 opacity-0 group-hover:opacity-100 transition-all" />
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                                                Welcome to the course dashboard. Use the sidebar to navigate through lessons. 
+                                                Currently viewing: <span className="font-semibold text-brand-600">State and Props</span>.
+                                            </p>
+                                            <div className="flex gap-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-700 dark:text-blue-300 text-sm">
+                                                <Award className="w-5 h-5 flex-shrink-0" />
+                                                <p>Complete this module to unlock the "React Basics" Certificate.</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Sidebar: Curriculum */}
+                        <div className="lg:col-span-1">
+                            <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 sticky top-24">
+                                <div className="p-4 border-b border-slate-200 dark:border-slate-700">
+                                    <h3 className="font-bold text-lg">Curriculum</h3>
+                                    <p className="text-xs text-slate-500">6 Lessons • 2h 15m total</p>
+                                </div>
+                                <div className="max-h-[600px] overflow-y-auto">
+                                    {CURRICULUM.map((lesson) => (
+                                        <div 
+                                            key={lesson.id} 
+                                            className={`p-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${lesson.current ? 'bg-brand-50 dark:bg-brand-900/10 border-l-4 border-l-brand-600' : ''}`}
+                                        >
+                                            <div className="flex-shrink-0">
+                                                {lesson.completed ? (
+                                                    <CheckCircle className="w-5 h-5 text-green-500 fill-green-500/20" />
+                                                ) : lesson.current ? (
+                                                    <PlayCircle className="w-5 h-5 text-brand-600" />
+                                                ) : (
+                                                    <div className="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600"></div>
+                                                )}
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className={`text-sm font-medium truncate ${lesson.current ? 'text-brand-700 dark:text-brand-300' : ''}`}>{lesson.title}</h4>
+                                                <span className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                                    <Clock className="w-3 h-3" /> {lesson.duration}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Dashboard = ({ onSelectCourse }) => (
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold mb-2">Welcome back, Student</h1>
+                    <p className="text-slate-500 dark:text-slate-400">Continue learning where you left off.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {COURSES.map(course => (
+                        <CourseCard 
+                            key={course.id} 
+                            course={course} 
+                            onClick={() => onSelectCourse(course)} 
+                        />
+                    ))}
+                </div>
+
+                <div className="mt-12 bg-slate-900 dark:bg-black rounded-2xl p-8 text-center relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-full h-full opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                    <div className="relative z-10">
+                        <h2 className="text-2xl font-bold text-white mb-4">Unlock Your Potential with Premium</h2>
+                        <p className="text-slate-300 mb-6 max-w-2xl mx-auto">Get unlimited access to over 500 courses including Advanced System Design, Machine Learning, and more.</p>
+                        <button className="px-6 py-3 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-lg transition-colors shadow-lg shadow-brand-600/30">
+                            Upgrade Now
+                        </button>
+                    </div>
+                </div>
+            </main>
+        );
+
+        // --- Main App Component ---
+
+        const App = () => {
+            const [darkMode, setDarkMode] = useState(false);
+            const [view, setView] = useState('dashboard'); // 'dashboard' or 'course'
+            const [selectedCourse, setSelectedCourse] = useState(null);
+
+            // Toggle Dark Mode
+            useEffect(() => {
+                if (darkMode) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }, [darkMode]);
+
+            const handleSelectCourse = (course) => {
+                setSelectedCourse(course);
+                setView('course');
+                window.scrollTo(0,0);
+            };
+
+            const handleBack = () => {
+                setSelectedCourse(null);
+                setView('dashboard');
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
+                    
+                    {view === 'dashboard' ? (
+                        <Dashboard onSelectCourse={handleSelectCourse} />
+                    ) : (
+                        <VideoPlayer course={selectedCourse} onBack={handleBack} />
+                    )}
+
+                    <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 py-8 bg-white dark:bg-slate-900 text-center text-sm text-slate-500">
+                        <p>© 2026 Addis Academy. Built with React & Tailwind.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
